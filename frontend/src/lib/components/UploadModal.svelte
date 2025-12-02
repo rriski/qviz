@@ -1,0 +1,138 @@
+<script lang="ts">
+  import { createMutation } from "@tanstack/svelte-query";
+  import { createCircuitV1CircuitsPost } from "$lib/api/generated/sdk.gen";
+  import { queryClient } from "$lib/queryClient";
+
+  interface Props {
+    onSuccess?: () => void;
+  }
+
+  const { onSuccess }: Props = $props();
+
+  let qasmSource = $state("OPENQASM 2.0;\nqreg q[2];\nh q[0];\ncx q[0], q[1];");
+
+  const uploadMutation = createMutation(() => ({
+    mutationFn: (qasm_source: string) =>
+      createCircuitV1CircuitsPost({
+        body: { qasm_source },
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["listCircuitsV1CircuitsGet"],
+      });
+      const modal = document.getElementById(
+        "upload_modal",
+      ) as HTMLDialogElement;
+      modal?.close();
+      qasmSource = "OPENQASM 2.0;\nqreg q[2];\nh q[0];\ncx q[0], q[1];";
+      onSuccess?.();
+    },
+  }));
+
+  async function handleSubmit() {
+    uploadMutation.mutate(qasmSource);
+  }
+
+  function handleCancel() {
+    const modal = document.getElementById("upload_modal") as HTMLDialogElement;
+    modal?.close();
+    uploadMutation.reset();
+  }
+
+  function openModal() {
+    const modal = document.getElementById("upload_modal") as HTMLDialogElement;
+    modal?.showModal();
+  }
+</script>
+
+<button class="btn btn-primary" onclick={openModal}>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    class="h-5 w-5"
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+  >
+    <path
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width="2"
+      d="M12 4v16m8-8H4"
+    />
+  </svg>
+  Upload Circuit
+</button>
+
+<dialog id="upload_modal" class="modal">
+  <div class="modal-box w-11/12 max-w-3xl">
+    <h3 class="text-lg font-bold">Upload Quantum Circuit</h3>
+    <p class="py-2 text-sm opacity-70">
+      Enter your OpenQASM 2.0 circuit code below
+    </p>
+
+    <form
+      method="dialog"
+      onsubmit={(e) => {
+        e.preventDefault();
+        handleSubmit();
+      }}
+    >
+      <div class="form-control">
+        <textarea
+          id="qasm-input"
+          class="textarea textarea-bordered h-64 font-mono text-sm"
+          placeholder="OPENQASM 2.0;&#10;qreg q[2];&#10;h q[0];&#10;cx q[0], q[1];"
+          bind:value={qasmSource}
+          disabled={uploadMutation.isPending}
+        ></textarea>
+      </div>
+
+      {#if uploadMutation.isError}
+        <div class="alert alert-error mt-4">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-6 w-6 shrink-0 stroke-current"
+            fill="none"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
+          </svg>
+          <span
+            >{uploadMutation.error?.message || "Failed to upload circuit"}</span
+          >
+        </div>
+      {/if}
+
+      <div class="modal-action">
+        <button
+          type="button"
+          class="btn"
+          onclick={handleCancel}
+          disabled={uploadMutation.isPending}
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="btn btn-primary"
+          disabled={uploadMutation.isPending}
+        >
+          {#if uploadMutation.isPending}
+            <span class="loading loading-spinner"></span>
+            Uploading...
+          {:else}
+            Upload
+          {/if}
+        </button>
+      </div>
+    </form>
+  </div>
+  <form method="dialog" class="modal-backdrop">
+    <button>close</button>
+  </form>
+</dialog>

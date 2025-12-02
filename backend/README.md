@@ -4,64 +4,83 @@ Quantum Circuit Visualizer - FastAPI Backend
 
 ## Quick Start
 
-### Install Dependencies
-
 ```bash
+# Install dependencies
 uv sync
-```
 
-### Run Development Server
+# Generate parser (requires antlr4)
+./scripts/generate_parser.sh
 
-```bash
+# Run development server
 uv run fastapi dev app/main.py
 ```
 
-The API will be available at http://localhost:8000
+Visit http://localhost:8000/docs for API documentation.
 
-### API Documentation
+## Project Structure
 
-- Interactive API docs (Scalar): http://localhost:8000/docs
-- OpenAPI schema: http://localhost:8000/openapi.json
+```
+app/
+├── main.py              # FastAPI application
+├── config.py            # Configuration
+├── storage/             # Database models and repository
+│   ├── database.py
+│   ├── models.py
+│   ├── schemas.py
+│   └── repository.py
+└── parsers/
+    └── openqasm2/
+        ├── grammar/     # OpenQASM 2.0 grammar
+        └── generated/   # ANTLR4 generated parser
+```
 
-### Health Check
+## Configuration
+
+Set environment variables or create `.env` file:
 
 ```bash
-curl http://localhost:8000/health
+DATABASE_URL=sqlite:///./data/qviz.db
+DEBUG=false
 ```
 
-Expected response:
-```json
-{"status": "healthy", "version": "0.1.0"}
-```
+## Database
+
+SQLite database at `data/qviz.db` with `circuits` table:
+- `id` - UUID primary key
+- `qasm_source` - Original OpenQASM code
+- `ast_json` - Parsed abstract syntax tree
+- `created_at`, `updated_at` - Timestamps
 
 ## Development
 
-### Project Structure
-
-```
-backend/
-├── app/                  # Main application package
-│   ├── __init__.py
-│   └── main.py          # FastAPI application
-├── pyproject.toml       # Project dependencies
-└── README.md           # This file
-```
-
-### Adding Dependencies
-
 ```bash
-uv add <package-name>
-```
+# Add dependencies
+uv add <package>
 
-### Code Quality
-
-```bash
-# Format code
+# Code quality
 uv run ruff format
-
-# Lint code
 uv run ruff check
-
-# Type check
 uv run ty check
+
+# Run tests
+uv run pytest
 ```
+
+## Parser
+
+OpenQASM 2.0 parser built with ANTLR4. Supports:
+- Quantum/classical registers
+- Basic gates (h, cx, x, y, z, etc.)
+- Gate declarations
+- Measurements and barriers
+
+Regenerate parser after grammar changes:
+```bash
+./scripts/generate_parser.sh
+```
+
+## References
+
+- [OpenQASM 2.0 Spec](https://arxiv.org/pdf/1707.03429v2)
+- [FastAPI Docs](https://fastapi.tiangolo.com/)
+- [ANTLR4](https://github.com/antlr/antlr4)

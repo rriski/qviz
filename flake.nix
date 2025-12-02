@@ -32,6 +32,16 @@
             };
             markdownlint = {
               enable = true;
+              settings.configuration = {
+                MD013 = {
+                  line_length = 120;
+                  code_blocks = false;
+                  tables = false;
+                };
+                MD024 = {
+                  siblings_only = true;
+                };
+              };
             };
           };
         };

@@ -10,7 +10,36 @@
 
   const { onSuccess }: Props = $props();
 
-  let qasmSource = $state("OPENQASM 2.0;\nqreg q[2];\nh q[0];\ncx q[0], q[1];");
+  const exampleCircuits = {
+    bellState: {
+      name: "Bell State",
+      code: "OPENQASM 2.0;\nqreg q[2];\nh q[0];\ncx q[0], q[1];",
+    },
+    ghz: {
+      name: "GHZ State",
+      code: "OPENQASM 2.0;\nqreg q[3];\nh q[0];\ncx q[0], q[1];\ncx q[1], q[2];",
+    },
+    superposition: {
+      name: "Superposition",
+      code: "OPENQASM 2.0;\nqreg q[4];\nh q[0];\nh q[1];\nh q[2];\nh q[3];",
+    },
+    grover: {
+      name: "Grover (2-qubit)",
+      code: "OPENQASM 2.0;\nqreg q[2];\ncreg c[2];\nh q[0];\nh q[1];\nx q[0];\nx q[1];\nh q[1];\ncx q[0], q[1];\nh q[1];\nx q[0];\nx q[1];\nh q[0];\nh q[1];\nx q[0];\nx q[1];\nh q[1];\ncx q[0], q[1];\nh q[1];\nx q[0];\nx q[1];\nh q[0];\nh q[1];\nmeasure q[0] -> c[0];\nmeasure q[1] -> c[1];",
+    },
+    deutsch: {
+      name: "Deutsch Algorithm",
+      code: "OPENQASM 2.0;\nqreg q[2];\ncreg c[1];\nx q[1];\nh q[0];\nh q[1];\ncx q[0], q[1];\nh q[0];\nmeasure q[0] -> c[0];",
+    },
+  };
+
+  let qasmSource = $state(exampleCircuits.bellState.code);
+  let selectedExample = $state<keyof typeof exampleCircuits>("bellState");
+
+  function loadExample(example: keyof typeof exampleCircuits) {
+    selectedExample = example;
+    qasmSource = exampleCircuits[example].code;
+  }
 
   function getErrorMessage(
     error: CreateCircuitV1CircuitsPostError | null,
@@ -58,7 +87,8 @@
         "upload_modal",
       ) as HTMLDialogElement;
       modal?.close();
-      qasmSource = "OPENQASM 2.0;\nqreg q[2];\nh q[0];\ncx q[0], q[1];";
+      selectedExample = "bellState";
+      qasmSource = exampleCircuits.bellState.code;
       onSuccess?.();
     },
   }));
@@ -103,8 +133,26 @@
   <div class="modal-box w-11/12 max-w-3xl">
     <h3 class="text-lg font-bold">Upload Quantum Circuit</h3>
     <p class="py-2 text-sm opacity-70">
-      Enter your OpenQASM 2.0 circuit code below
+      Enter your OpenQASM 2.0 circuit code below or choose an example
     </p>
+
+    <div class="mb-4">
+      <label class="label">
+        <span class="label-text font-semibold">Example Circuits</span>
+      </label>
+      <div class="join join-horizontal flex-wrap gap-2">
+        {#each Object.entries(exampleCircuits) as [key, circuit]}
+          <button
+            type="button"
+            class="btn btn-sm join-item"
+            class:btn-primary={selectedExample === key}
+            onclick={() => loadExample(key as keyof typeof exampleCircuits)}
+          >
+            {circuit.name}
+          </button>
+        {/each}
+      </div>
+    </div>
 
     <form
       method="dialog"

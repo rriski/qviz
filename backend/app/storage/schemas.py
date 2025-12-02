@@ -5,6 +5,12 @@ from datetime import datetime
 from pydantic import BaseModel, Field
 
 
+class ErrorResponse(BaseModel):
+    """Schema for error response."""
+
+    detail: str = Field(..., description="Error message")
+
+
 class CircuitCreate(BaseModel):
     """Schema for creating a new circuit."""
 

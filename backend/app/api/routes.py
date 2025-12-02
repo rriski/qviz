@@ -5,12 +5,26 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from app.api.dependencies import get_repository
 from app.parsers.openqasm2 import ParseError, parse_qasm
 from app.storage.repository import CircuitRepository
-from app.storage.schemas import CircuitCreate, CircuitResponse
+from app.storage.schemas import CircuitCreate, CircuitResponse, ErrorResponse
 
 router = APIRouter(prefix="/v1/circuits", tags=["circuits"])
 
 
-@router.post("/", response_model=CircuitResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/",
+    response_model=CircuitResponse,
+    status_code=status.HTTP_201_CREATED,
+    responses={
+        400: {
+            "model": ErrorResponse,
+            "description": "Invalid OpenQASM syntax",
+        },
+        500: {
+            "model": ErrorResponse,
+            "description": "Server error",
+        },
+    },
+)
 def create_circuit(
     circuit_data: CircuitCreate,
     repository: CircuitRepository = Depends(get_repository),

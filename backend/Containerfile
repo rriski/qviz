@@ -1,0 +1,31 @@
+FROM python:3.14-slim
+
+WORKDIR /app
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    default-jre-headless \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN curl -O https://www.antlr.org/download/antlr-4.13.2-complete.jar && \
+    mv antlr-4.13.2-complete.jar /usr/local/lib/ && \
+    echo '#!/bin/bash' > /usr/local/bin/antlr4 && \
+    echo 'java -jar /usr/local/lib/antlr-4.13.2-complete.jar "$@"' >> /usr/local/bin/antlr4 && \
+    chmod +x /usr/local/bin/antlr4
+
+RUN pip install --no-cache-dir uv
+
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen
+
+COPY scripts/ scripts/
+COPY app/ app/
+
+RUN bash scripts/generate_parser.sh
+
+ENV DATABASE_URL=sqlite:///./data/qviz.db
+
+EXPOSE 8000
+
+CMD ["uv", "run", "fastapi", "run", "app/main.py", "--host", "0.0.0.0"]

@@ -18,6 +18,13 @@ Visit <http://localhost:8000/docs> for API documentation.
 # Run tests
 uv run pytest tests/
 
+# Run tests with coverage
+uv run pytest tests/ --cov=app --cov-report=term-missing
+
+# Generate HTML coverage report
+uv run pytest tests/ --cov=app --cov-report=html
+open htmlcov/index.html
+
 # Code quality
 uv run ruff check app/
 uv run ruff format app/

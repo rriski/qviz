@@ -51,16 +51,22 @@ class CircuitRepository:
 
     def list_all(self, skip: int = 0, limit: int = 100) -> list[Circuit]:
         """
-        List all circuits with pagination.
+        List all circuits with pagination, ordered by creation date (newest first).
 
         Args:
             skip: Number of records to skip
             limit: Maximum number of records to return
 
         Returns:
-            List of circuit instances
+            List of circuit instances ordered by created_at descending
         """
-        return self.session.query(Circuit).offset(skip).limit(limit).all()
+        return (
+            self.session.query(Circuit)
+            .order_by(Circuit.created_at.desc())
+            .offset(skip)
+            .limit(limit)
+            .all()
+        )
 
     def delete(self, circuit_id: str) -> bool:
         """

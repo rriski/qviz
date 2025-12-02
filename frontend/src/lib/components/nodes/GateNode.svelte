@@ -17,7 +17,7 @@
       return "bg-success text-success-content border-success";
     if (["cx", "cz", "swap"].includes(g))
       return "bg-primary text-primary-content border-primary";
-    if (g === "measure")
+    if (g === "measure" || g === "m")
       return "bg-warning text-warning-content border-warning";
     return "bg-neutral text-neutral-content border-neutral";
   };

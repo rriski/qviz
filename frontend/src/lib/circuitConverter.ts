@@ -114,7 +114,7 @@ export function convertASTToFlow(ast: QuantumAST): {
         type: "gate",
         position: { x: xPos - 20, y: qubit * VERTICAL_SPACING },
         data: {
-          label: gate.gate === "measure" ? "Meas" : gate.gate.toUpperCase(),
+          label: gate.gate.toUpperCase(),
           gate: gate.gate,
           qubits: [qubit],
         },
@@ -134,6 +134,39 @@ export function convertASTToFlow(ast: QuantumAST): {
       lastNodeOnQubit[qubit] = nodeId;
     }
   });
+
+  if (ast.measurements) {
+    ast.measurements.forEach((measurement, measurementIndex) => {
+      gateColumn++;
+      const xPos = 80 + gateColumn * HORIZONTAL_SPACING;
+      const qubit = measurement.qubit.index;
+      const nodeId = `measurement-${measurementIndex}`;
+
+      nodes.push({
+        id: nodeId,
+        type: "gate",
+        position: { x: xPos - 20, y: qubit * VERTICAL_SPACING },
+        data: {
+          label: "M",
+          gate: "measure",
+          qubits: [qubit],
+        },
+      });
+
+      if (lastNodeOnQubit[qubit]) {
+        edges.push({
+          id: `${lastNodeOnQubit[qubit]}-${nodeId}`,
+          source: lastNodeOnQubit[qubit],
+          target: nodeId,
+          sourceHandle: "wire-out",
+          targetHandle: "wire-in",
+          type: "straight",
+        });
+      }
+
+      lastNodeOnQubit[qubit] = nodeId;
+    });
+  }
 
   return { nodes, edges };
 }

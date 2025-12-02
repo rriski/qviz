@@ -5,6 +5,7 @@ export interface QuantumAST {
   version: string;
   registers: Register[];
   gates: Gate[];
+  measurements?: Measurement[];
 }
 
 export interface Register {
@@ -21,6 +22,11 @@ export interface Gate {
 export interface GateArgument {
   register_name: string;
   index: number;
+}
+
+export interface Measurement {
+  qubit: GateArgument;
+  classical_bit: GateArgument;
 }
 
 // Svelte Flow types

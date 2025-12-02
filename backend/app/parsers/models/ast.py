@@ -27,12 +27,20 @@ class GateApplication(BaseModel):
     arguments: list[QuantumArgument]
 
 
+class Measurement(BaseModel):
+    """Measurement operation."""
+
+    qubit: QuantumArgument
+    classical_bit: QuantumArgument
+
+
 class Program(BaseModel):
     """Complete quantum circuit program."""
 
     version: str
     registers: list[QuantumRegister] = Field(default_factory=list)
     gates: list[GateApplication] = Field(default_factory=list)
+    measurements: list[Measurement] = Field(default_factory=list)
 
     def to_json(self) -> str:
         """Serialize to JSON for storage."""

@@ -53,13 +53,15 @@
   <title>Circuit {circuitId?.substring(0, 8)} - QViz</title>
 </svelte:head>
 
-<div class="min-h-screen bg-base-200">
-  <div class="navbar bg-base-100 shadow-lg">
+<div class="grid min-h-screen grid-rows-[auto_1fr_auto] bg-base-200">
+  <header class="navbar bg-base-100 shadow-lg">
     <div class="flex-1">
       <a href="/" class="btn btn-ghost text-xl font-bold">
         <span class="text-primary">Q</span>Viz
       </a>
-      <span class="text-sm opacity-60 ml-2">Quantum Circuit Visualizer</span>
+      <span class="hidden text-sm opacity-60 sm:inline ml-2"
+        >Quantum Circuit Visualizer</span
+      >
     </div>
     <div class="flex-none">
       <a href="/" class="btn btn-ghost">
@@ -77,12 +79,12 @@
             d="M10 19l-7-7m0 0l7-7m-7 7h18"
           />
         </svg>
-        Back to List
+        <span class="hidden sm:inline">Back</span>
       </a>
     </div>
-  </div>
+  </header>
 
-  <div class="container mx-auto px-4 py-8">
+  <main class="container mx-auto px-4 py-8">
     {#if !circuit}
       <div class="alert alert-error">
         <svg
@@ -215,5 +217,5 @@
         </div>
       </div>
     {/if}
-  </div>
+  </main>
 </div>

@@ -43,13 +43,13 @@
   }
 </script>
 
-<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 auto-rows-fr">
   {#each circuits as circuit (circuit.id)}
     <a
       href="/circuits/{circuit.id}"
-      class="card bg-base-100 shadow-xl hover:shadow-2xl transition-shadow"
+      class="card bg-base-100 shadow-xl hover:shadow-2xl transition-shadow flex flex-col"
     >
-      <div class="card-body">
+      <div class="card-body flex flex-col h-full">
         <h2 class="card-title">
           <span class="font-mono text-sm">
             {circuit.id.substring(0, 8)}...
@@ -68,13 +68,17 @@
           </div>
         </div>
 
-        <div class="mt-2">
+        <div class="mt-2 flex-1 min-h-0">
           <p class="text-xs opacity-70 mb-2">QASM Source:</p>
-          <pre
-            class="text-xs bg-base-200 p-2 rounded overflow-x-auto font-mono">{truncateQASM(
-              circuit.qasm_source,
-              80,
-            )}</pre>
+          <div
+            class="text-xs bg-base-200 p-2 rounded h-20 overflow-hidden relative"
+          >
+            <pre
+              class="font-mono whitespace-pre-wrap break-words">{circuit.qasm_source}</pre>
+            <div
+              class="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-base-200 to-transparent pointer-events-none"
+            ></div>
+          </div>
         </div>
 
         <div class="card-actions justify-between items-center mt-4">

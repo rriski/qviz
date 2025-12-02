@@ -2,6 +2,7 @@
 
 from app.parsers.models.ast import (
     GateApplication,
+    Measurement,
     Program,
     QuantumArgument,
     QuantumRegister,
@@ -20,6 +21,7 @@ class ASTBuilder(OpenQASM2Visitor):
 
         registers = []
         gates = []
+        measurements = []
 
         # Collect all statements
         statements = self._collect_statements(program_ctx)
@@ -31,12 +33,16 @@ class ASTBuilder(OpenQASM2Visitor):
                 if reg:
                     registers.append(reg)
             elif stmt.qop():
-                # Quantum operation (gate application)
-                gate = self.visitQop(stmt.qop())
-                if gate:
-                    gates.append(gate)
+                # Quantum operation (gate application or measurement)
+                result = self.visitQop(stmt.qop())
+                if isinstance(result, GateApplication):
+                    gates.append(result)
+                elif isinstance(result, Measurement):
+                    measurements.append(result)
 
-        return Program(version=version, registers=registers, gates=gates)
+        return Program(
+            version=version, registers=registers, gates=gates, measurements=measurements
+        )
 
     def _collect_statements(self, program_ctx: OpenQASM2Parser.ProgramContext) -> list:
         """Recursively collect all statements from nested program contexts."""
@@ -76,7 +82,9 @@ class ASTBuilder(OpenQASM2Visitor):
 
         return QuantumRegister(type=reg_type, name=name, size=size)
 
-    def visitQop(self, ctx: OpenQASM2Parser.QopContext) -> GateApplication | None:
+    def visitQop(
+        self, ctx: OpenQASM2Parser.QopContext
+    ) -> GateApplication | Measurement | None:
         """Visit quantum operation."""
         if not ctx:
             return None
@@ -85,7 +93,44 @@ class ASTBuilder(OpenQASM2Visitor):
         if ctx.uop():
             return self.visitUop(ctx.uop())
 
-        # TODO: Handle measure and reset operations in future
+        # Check if it's a measurement
+        if ctx.MEASURE():
+            return self.visitMeasurement(ctx)
+
+        # TODO: Handle reset operations in future
+        return None
+
+    def visitMeasurement(self, ctx: OpenQASM2Parser.QopContext) -> Measurement | None:
+        """Visit measurement operation."""
+        if not ctx or not ctx.MEASURE():
+            return None
+
+        # Get the two arguments (qubit and classical bit)
+        arguments = ctx.argument()
+        if len(arguments) != 2:
+            return None
+
+        qubit = self.visitArgument(arguments[0])
+        classical_bit = self.visitArgument(arguments[1])
+
+        if not qubit or not classical_bit:
+            return None
+
+        return Measurement(qubit=qubit, classical_bit=classical_bit)
+
+    def visitArgument(
+        self, ctx: OpenQASM2Parser.ArgumentContext
+    ) -> QuantumArgument | None:
+        """Visit argument (register with index)."""
+        if not ctx or not ctx.id_():
+            return None
+
+        reg_name = ctx.id_().ID().getText()
+
+        if ctx.LBRACKET() and ctx.nninteger() and ctx.RBRACKET():
+            index = int(ctx.nninteger().NNINTEGER().getText())
+            return QuantumArgument(register_name=reg_name, index=index)
+
         return None
 
     def visitUop(self, ctx: OpenQASM2Parser.UopContext) -> GateApplication | None:

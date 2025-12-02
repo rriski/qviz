@@ -1,0 +1,40 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Containerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - backend-data:/app/data
+    environment:
+      DATABASE_URL: sqlite:///./data/qviz.db
+    networks:
+      - qviz-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Containerfile
+    ports:
+      - "3000:3000"
+    environment:
+      ORIGIN: http://localhost:3000
+      BACKEND_URL: http://backend:8000
+    networks:
+      - qviz-network
+    depends_on:
+      backend:
+        condition: service_healthy
+
+networks:
+  qviz-network:
+    driver: bridge
+
+volumes:
+  backend-data:

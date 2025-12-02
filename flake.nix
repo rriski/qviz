@@ -53,6 +53,8 @@
             markdownlint-cli
             python314
             nodejs_24
+            podman
+            podman-compose
           ];
         };
       }

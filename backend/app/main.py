@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from scalar_fastapi import get_scalar_api_reference
 
+from app.api.routes import router as circuits_router
+
 app = FastAPI(
     title="QViz API",
     description="Quantum Circuit Visualizer",
@@ -8,6 +10,8 @@ app = FastAPI(
     docs_url=None,  # Disable Swagger UI
     redoc_url=None,  # Disable ReDoc
 )
+
+app.include_router(circuits_router)
 
 
 @app.get("/docs", include_in_schema=False)

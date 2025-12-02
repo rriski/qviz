@@ -21,9 +21,11 @@
           hooks = {
             ruff = {
               enable = true;
+              args = ["--config" "./backend/pyproject.toml"];
             };
             ruff-format = {
               enable = true;
+              args = ["--config" "./backend/pyproject.toml"];
             };
             commitizen = {
               enable = true;
@@ -44,6 +46,7 @@
           packages = with pkgs; [
             uv
             ruff
+            antlr
             commitizen
           ];
         };

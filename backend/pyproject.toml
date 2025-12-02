@@ -5,6 +5,7 @@ description = "Quantum Circuit Visualizer - OpenQASM 2.0 visualization tool"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "antlr4-python3-runtime>=4.13.2",
     "fastapi[standard]>=0.123.3",
     "scalar-fastapi>=1.4.4",
 ]
@@ -13,4 +14,10 @@ dependencies = [
 dev = [
     "ruff>=0.14.7",
     "ty>=0.0.1a29",
+]
+
+[tool.ruff]
+force-exclude = true
+exclude = [
+    "**/generated/**",
 ]

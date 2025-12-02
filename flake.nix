@@ -40,8 +40,6 @@
           pre-commit = pre-commit-check;
         };
 
-        packages.default = pkgs.python314;
-
         devShells.default = pkgs.mkShell {
           inherit (pre-commit-check) shellHook;
           name = "qviz-dev";
@@ -53,6 +51,8 @@
             antlr
             commitizen
             markdownlint-cli
+            python314
+            nodejs_24
           ];
         };
       }

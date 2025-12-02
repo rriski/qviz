@@ -25,3 +25,8 @@ force-exclude = true
 exclude = [
     "**/generated/**",
 ]
+
+[tool.coverage.run]
+omit = [
+    "**/generated/**",
+]

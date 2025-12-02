@@ -117,3 +117,30 @@ def list_circuits(
     """
     circuits = repository.list_all(skip=skip, limit=limit)
     return [CircuitResponse.model_validate(c) for c in circuits]
+
+
+@router.delete("/{circuit_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_circuit(
+    circuit_id: str,
+    repository: CircuitRepository = Depends(get_repository),
+):
+    """
+    Delete circuit by ID.
+
+    Args:
+        circuit_id: Circuit UUID
+        repository: Circuit repository
+
+    Returns:
+        204 No Content on success
+
+    Raises:
+        HTTPException 404: Circuit not found
+    """
+    deleted = repository.delete(circuit_id)
+
+    if not deleted:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Circuit {circuit_id} not found",
+        )

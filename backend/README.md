@@ -5,82 +5,83 @@ Quantum Circuit Visualizer - FastAPI Backend
 ## Quick Start
 
 ```bash
-# Install dependencies
 uv sync
-
-# Generate parser (requires antlr4)
-./scripts/generate_parser.sh
-
-# Run development server
+bash scripts/generate_parser.sh
 uv run fastapi dev app/main.py
 ```
 
-Visit http://localhost:8000/docs for API documentation.
-
-## Project Structure
-
-```
-app/
-├── main.py              # FastAPI application
-├── config.py            # Configuration
-├── storage/             # Database models and repository
-│   ├── database.py
-│   ├── models.py
-│   ├── schemas.py
-│   └── repository.py
-└── parsers/
-    └── openqasm2/
-        ├── grammar/     # OpenQASM 2.0 grammar
-        └── generated/   # ANTLR4 generated parser
-```
-
-## Configuration
-
-Set environment variables or create `.env` file:
-
-```bash
-DATABASE_URL=sqlite:///./data/qviz.db
-DEBUG=false
-```
-
-## Database
-
-SQLite database at `data/qviz.db` with `circuits` table:
-- `id` - UUID primary key
-- `qasm_source` - Original OpenQASM code
-- `ast_json` - Parsed abstract syntax tree
-- `created_at`, `updated_at` - Timestamps
+Visit <http://localhost:8000/docs> for API documentation.
 
 ## Development
 
 ```bash
-# Add dependencies
-uv add <package>
+# Run tests
+uv run pytest tests/
 
 # Code quality
-uv run ruff format
-uv run ruff check
-uv run ty check
+uv run ruff check app/
+uv run ruff format app/
 
-# Run tests
-uv run pytest
+# Generate parser
+bash scripts/generate_parser.sh
 ```
 
-## Parser
+## API Endpoints
 
-OpenQASM 2.0 parser built with ANTLR4. Supports:
-- Quantum/classical registers
-- Basic gates (h, cx, x, y, z, etc.)
-- Gate declarations
-- Measurements and barriers
+### POST /v1/circuits/
 
-Regenerate parser after grammar changes:
 ```bash
-./scripts/generate_parser.sh
+curl -X POST http://localhost:8000/v1/circuits/ \
+  -H "Content-Type: application/json" \
+  -d '{"qasm_source": "OPENQASM 2.0;\nqreg q[2];\nh q[0];\ncx q[0], q[1];"}'
+```
+
+### GET /v1/circuits/{id}
+
+```bash
+curl http://localhost:8000/v1/circuits/{id}
+```
+
+### GET /v1/circuits/
+
+```bash
+curl http://localhost:8000/v1/circuits/
+```
+
+## Project Structure
+
+```txt
+app/
+├── main.py              # FastAPI application
+├── config.py            # Configuration
+├── api/                 # API layer
+│   ├── dependencies.py
+│   └── routes.py
+├── storage/             # Database layer
+│   ├── database.py
+│   ├── models.py
+│   ├── schemas.py
+│   └── repository.py
+└── parsers/             # Parser layer
+    ├── models/
+    │   └── ast.py
+    └── openqasm2/
+        ├── grammar/
+        ├── generated/
+        ├── visitor.py
+        └── parser.py
+```
+
+## Configuration
+
+Create `.env` file:
+
+```bash
+DATABASE_URL=sqlite:///./data/qviz.db
 ```
 
 ## References
 
-- [OpenQASM 2.0 Spec](https://arxiv.org/pdf/1707.03429v2)
 - [FastAPI Docs](https://fastapi.tiangolo.com/)
+- [OpenQASM 2.0 Spec](https://arxiv.org/pdf/1707.03429v2)
 - [ANTLR4](https://github.com/antlr/antlr4)

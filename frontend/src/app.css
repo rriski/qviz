@@ -1,0 +1,60 @@
+@import "tailwindcss";
+@plugin "daisyui";
+
+/* Base styles for the application */
+body {
+  margin: 0;
+  padding: 0;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu",
+    "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code {
+  font-family: "Berkeley Mono", "Courier New", monospace;
+}
+
+/* Svelte Flow styles */
+.svelte-flow {
+  height: 100%;
+  width: 100%;
+
+  /* DaisyUI Theme Integration */
+  --xy-edge-stroke-default: oklch(var(--bc));
+  --xy-edge-stroke-width-default: 2;
+  --xy-connectionline-stroke-default: oklch(var(--bc));
+  --xy-connectionline-stroke-width-default: 2;
+
+  --xy-background-pattern-dot-color-default: oklch(var(--bc) / 0.2);
+  --xy-background-pattern-line-color-default: oklch(var(--bc) / 0.1);
+  --xy-background-pattern-cross-color-default: oklch(var(--bc) / 0.1);
+
+  --xy-node-color-default: inherit;
+  --xy-node-border-default: 1px solid oklch(var(--bc) / 0.2);
+  --xy-node-background-color-default: oklch(var(--b1));
+  --xy-node-boxshadow-hover-default: 0 1px 4px 1px oklch(var(--bc) / 0.1);
+  --xy-node-boxshadow-selected-default: 0 0 0 2px oklch(var(--p));
+
+  --xy-handle-background-color-default: oklch(var(--bc));
+  --xy-handle-border-color-default: oklch(var(--b1));
+
+  --xy-minimap-background-color-default: oklch(var(--b2));
+  --xy-minimap-mask-background-color-default: oklch(var(--bc) / 0.1);
+  --xy-minimap-node-background-color-default: oklch(var(--n));
+
+  --xy-controls-button-background-color-default: oklch(var(--b1));
+  --xy-controls-button-background-color-hover-default: oklch(var(--b2));
+  --xy-controls-button-color-default: oklch(var(--bc));
+  --xy-controls-button-color-hover-default: oklch(var(--bc));
+  --xy-controls-button-border-color-default: oklch(var(--bc) / 0.2);
+  --xy-controls-box-shadow-default: 0 0 2px 1px oklch(var(--bc) / 0.1);
+}
+
+/* Custom node styles for quantum gates will be handled by Svelte components */
+
+:root {
+  --w-gate: 40px;
+  --h-gate: 40px;
+}

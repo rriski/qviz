@@ -49,6 +49,7 @@
           packages = with pkgs; [
             uv
             ruff
+            biome
             antlr
             commitizen
             markdownlint-cli

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { createMutation } from "@tanstack/svelte-query";
-  import { createCircuitV1CircuitsPost } from "$lib/api/generated/sdk.gen";
+  import { createCircuitV1CircuitsPostMutation } from "$lib/api/generated/@tanstack/svelte-query.gen";
+  import type { CreateCircuitV1CircuitsPostError } from "$lib/api/generated/types.gen";
   import { queryClient } from "$lib/queryClient";
 
   interface Props {
@@ -11,11 +12,44 @@
 
   let qasmSource = $state("OPENQASM 2.0;\nqreg q[2];\nh q[0];\ncx q[0], q[1];");
 
+  function getErrorMessage(
+    error: CreateCircuitV1CircuitsPostError | null,
+  ): string {
+    if (!error) {
+      return "Failed to upload circuit. Please check your OpenQASM syntax.";
+    }
+    // Log the full error for debugging
+    console.error("Upload error:", error);
+    console.error("Upload error type:", typeof error);
+    console.error("Upload error keys:", Object.keys(error));
+    console.error("Upload error detail:", (error as any)?.detail);
+
+    // Check if it's an ErrorResponse (400 or 500)
+    if (
+      error &&
+      typeof error === "object" &&
+      "detail" in error &&
+      typeof error.detail === "string"
+    ) {
+      return error.detail;
+    }
+
+    // Check if it's an HttpValidationError (422)
+    if (
+      error &&
+      typeof error === "object" &&
+      "detail" in error &&
+      Array.isArray(error.detail)
+    ) {
+      // Format validation errors
+      return error.detail.map((e) => `${e.loc.join(".")}: ${e.msg}`).join("\n");
+    }
+
+    return "Failed to upload circuit. Please check your OpenQASM syntax.";
+  }
+
   const uploadMutation = createMutation(() => ({
-    mutationFn: (qasm_source: string) =>
-      createCircuitV1CircuitsPost({
-        body: { qasm_source },
-      }),
+    ...createCircuitV1CircuitsPostMutation(),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["listCircuitsV1CircuitsGet"],
@@ -30,7 +64,9 @@
   }));
 
   async function handleSubmit() {
-    uploadMutation.mutate(qasmSource);
+    uploadMutation.mutate({
+      body: { qasm_source: qasmSource },
+    });
   }
 
   function handleCancel() {
@@ -102,9 +138,14 @@
               d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
             />
           </svg>
-          <span
-            >{uploadMutation.error?.message || "Failed to upload circuit"}</span
-          >
+          <div class="flex flex-col gap-1">
+            <span class="font-bold">Upload Failed</span>
+            <span class="text-sm font-mono whitespace-pre-wrap"
+              >{getErrorMessage(
+                uploadMutation.error as CreateCircuitV1CircuitsPostError | null,
+              )}</span
+            >
+          </div>
         </div>
       {/if}
 

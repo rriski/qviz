@@ -1,13 +1,31 @@
 <script lang="ts">
   import { createQuery } from "@tanstack/svelte-query";
   import { listCircuitsV1CircuitsGetOptions } from "$lib/api/generated/@tanstack/svelte-query.gen";
+  import type { ListCircuitsV1CircuitsGetError } from "$lib/api/generated/types.gen";
   import UploadModal from "$lib/components/UploadModal.svelte";
   import CircuitList from "$lib/components/CircuitList.svelte";
 
   const circuitsQuery = createQuery(() => listCircuitsV1CircuitsGetOptions());
 
+  const hasCircuits = $derived(
+    circuitsQuery.data && circuitsQuery.data.length > 0,
+  );
+
   function handleUploadSuccess() {
     circuitsQuery.refetch();
+  }
+
+  function getErrorMessage(error: ListCircuitsV1CircuitsGetError): string {
+    // Check if it's an HttpValidationError (422)
+    if (
+      error &&
+      typeof error === "object" &&
+      "detail" in error &&
+      Array.isArray(error.detail)
+    ) {
+      return error.detail.map((e) => `${e.loc.join(".")}: ${e.msg}`).join(", ");
+    }
+    return "Unknown error loading circuits";
   }
 </script>
 
@@ -25,9 +43,11 @@
         >Quantum Circuit Visualizer</span
       >
     </div>
-    <div class="flex-none">
-      <UploadModal onSuccess={handleUploadSuccess} />
-    </div>
+    {#if hasCircuits || circuitsQuery.isLoading || circuitsQuery.isError}
+      <div class="flex-none">
+        <UploadModal onSuccess={handleUploadSuccess} />
+      </div>
+    {/if}
   </header>
 
   <main class="container mx-auto px-4 py-8">
@@ -60,10 +80,9 @@
         <div>
           <h3 class="font-bold">Error loading circuits</h3>
           <div class="text-sm">
-            {(circuitsQuery.error as any)?.detail?.[0]?.msg ||
-              (circuitsQuery.error as any)?.detail ||
-              (circuitsQuery.error as any)?.message ||
-              "Unknown error"}
+            {circuitsQuery.error
+              ? getErrorMessage(circuitsQuery.error)
+              : "Unknown error"}
           </div>
         </div>
       </div>

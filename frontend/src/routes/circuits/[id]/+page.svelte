@@ -2,6 +2,14 @@
   import type { QuantumAST } from "$lib/ast";
   import type { PageData } from "./$types";
   import { page } from "$app/state";
+  import { goto } from "$app/navigation";
+  import { createMutation } from "@tanstack/svelte-query";
+  import {
+    deleteCircuitV1CircuitsCircuitIdDeleteMutation,
+    listCircuitsV1CircuitsGetQueryKey,
+  } from "$lib/api/generated/@tanstack/svelte-query.gen";
+  import type { DeleteCircuitV1CircuitsCircuitIdDeleteError } from "$lib/api/generated/types.gen";
+  import { queryClient } from "$lib/queryClient";
   import StaticCircuit from "$lib/components/StaticCircuit.svelte";
 
   interface Props {
@@ -23,6 +31,29 @@
     }
     return null;
   });
+
+  let showDeleteModal = $state(false);
+
+  const deleteMutation = createMutation(() => ({
+    ...deleteCircuitV1CircuitsCircuitIdDeleteMutation(),
+    onSuccess: () => {
+      showDeleteModal = false;
+      // Invalidate queries - prefix match works automatically
+      queryClient.invalidateQueries({
+        queryKey: listCircuitsV1CircuitsGetQueryKey(),
+      });
+      // Navigate to home - the list query will refetch because it's stale
+      goto("/");
+    },
+  }));
+
+  async function handleDelete() {
+    if (circuitId) {
+      deleteMutation.mutate({
+        path: { circuit_id: circuitId },
+      });
+    }
+  }
 
   function copyToClipboard(text: string) {
     navigator.clipboard.writeText(text);
@@ -47,6 +78,32 @@
     const qreg = ast?.registers?.find((r) => r.type === "qreg");
     return qreg?.size || 0;
   }
+
+  function getDeleteErrorMessage(
+    error: DeleteCircuitV1CircuitsCircuitIdDeleteError,
+  ): string {
+    // Check if it's an ErrorResponse (404)
+    if (
+      error &&
+      typeof error === "object" &&
+      "detail" in error &&
+      typeof error.detail === "string"
+    ) {
+      return error.detail;
+    }
+
+    // Check if it's an HttpValidationError (422)
+    if (
+      error &&
+      typeof error === "object" &&
+      "detail" in error &&
+      Array.isArray(error.detail)
+    ) {
+      return error.detail.map((e) => `${e.loc.join(".")}: ${e.msg}`).join(", ");
+    }
+
+    return "Failed to delete circuit";
+  }
 </script>
 
 <svelte:head>
@@ -63,7 +120,29 @@
         >Quantum Circuit Visualizer</span
       >
     </div>
-    <div class="flex-none">
+    <div class="flex-none gap-2">
+      {#if circuit}
+        <button
+          class="btn btn-error btn-outline"
+          onclick={() => (showDeleteModal = true)}
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+            />
+          </svg>
+          <span class="hidden sm:inline">Delete</span>
+        </button>
+      {/if}
       <a href="/" class="btn btn-ghost">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -219,3 +298,60 @@
     {/if}
   </main>
 </div>
+
+<!-- Delete Confirmation Modal -->
+{#if showDeleteModal}
+  <dialog class="modal modal-open">
+    <div class="modal-box">
+      <h3 class="text-lg font-bold">Delete Circuit</h3>
+      <p class="py-4">
+        Are you sure you want to delete this circuit? This action cannot be
+        undone.
+      </p>
+      <div class="modal-action">
+        <button
+          class="btn"
+          onclick={() => (showDeleteModal = false)}
+          disabled={deleteMutation.isPending}
+        >
+          Cancel
+        </button>
+        <button
+          class="btn btn-error"
+          onclick={handleDelete}
+          disabled={deleteMutation.isPending}
+        >
+          {#if deleteMutation.isPending}
+            <span class="loading loading-spinner loading-sm"></span>
+          {/if}
+          Delete
+        </button>
+      </div>
+      {#if deleteMutation.isError}
+        <div class="alert alert-error mt-4">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-6 w-6 shrink-0 stroke-current"
+            fill="none"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
+          </svg>
+          <span>
+            {deleteMutation.error
+              ? getDeleteErrorMessage(deleteMutation.error)
+              : "Failed to delete circuit"}
+          </span>
+        </div>
+      {/if}
+    </div>
+    <form method="dialog" class="modal-backdrop">
+      <button onclick={() => (showDeleteModal = false)}>close</button>
+    </form>
+  </dialog>
+{/if}

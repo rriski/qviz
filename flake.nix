@@ -4,31 +4,48 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-utils.url = "github:numtide/flake-utils";
+    git-hooks.url = "github:cachix/git-hooks.nix";
   };
 
   outputs = {
     self,
     nixpkgs,
     flake-utils,
+    git-hooks,
   }:
     flake-utils.lib.eachDefaultSystem (
       system: let
         pkgs = nixpkgs.legacyPackages.${system};
+        pre-commit-check = git-hooks.lib.${system}.run {
+          src = ./.;
+          hooks = {
+            ruff = {
+              enable = true;
+            };
+            ruff-format = {
+              enable = true;
+            };
+            commitizen = {
+              enable = true;
+            };
+          };
+        };
       in {
+        checks = {
+          pre-commit = pre-commit-check;
+        };
+
         packages.default = pkgs.python314;
 
         devShells.default = pkgs.mkShell {
+          inherit (pre-commit-check) shellHook;
           name = "qviz-dev";
 
           packages = with pkgs; [
             uv
             ruff
+            commitizen
           ];
-
-          shellHook = ''
-            echo "🔬 QViz Development Environment"
-            echo "Python: $(python --version)"
-          '';
         };
       }
     );

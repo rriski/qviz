@@ -12,6 +12,8 @@ __pycache__/
 # PyPI configuration file
 .pypirc
 
+# .pre-commit-config.yaml
+.pre-commit-config.yaml
 
 # Nix / direnv:
 .direnv

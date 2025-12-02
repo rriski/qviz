@@ -1,0 +1,211 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "QViz API",
+    "description": "Quantum Circuit Visualizer",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/v1/circuits/": {
+      "post": {
+        "tags": ["circuits"],
+        "summary": "Create Circuit",
+        "description": "Create a new quantum circuit.\n\nParses OpenQASM source code, validates syntax, and stores in database.\n\nArgs:\n    circuit_data: Circuit creation data with QASM source\n    repository: Circuit repository\n\nReturns:\n    Created circuit with ID and parsed AST\n\nRaises:\n    HTTPException 400: Invalid OpenQASM syntax\n    HTTPException 500: Server error",
+        "operationId": "create_circuit_v1_circuits__post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CircuitCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CircuitResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": ["circuits"],
+        "summary": "List Circuits",
+        "description": "List all circuits with pagination.\n\nArgs:\n    skip: Number of records to skip (default: 0)\n    limit: Maximum number of records to return (default: 100)\n    repository: Circuit repository\n\nReturns:\n    List of circuits",
+        "operationId": "list_circuits_v1_circuits__get",
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "default": 0, "title": "Skip" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "default": 100, "title": "Limit" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/CircuitResponse" },
+                  "title": "Response List Circuits V1 Circuits  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/circuits/{circuit_id}": {
+      "get": {
+        "tags": ["circuits"],
+        "summary": "Get Circuit",
+        "description": "Get circuit by ID.\n\nArgs:\n    circuit_id: Circuit UUID\n    repository: Circuit repository\n\nReturns:\n    Circuit details with QASM source and AST\n\nRaises:\n    HTTPException 404: Circuit not found",
+        "operationId": "get_circuit_v1_circuits__circuit_id__get",
+        "parameters": [
+          {
+            "name": "circuit_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "title": "Circuit Id" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CircuitResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health Check",
+        "description": "Health check endpoint.",
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": { "type": "string" },
+                  "type": "object",
+                  "title": "Response Health Check Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CircuitCreate": {
+        "properties": {
+          "qasm_source": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Qasm Source",
+            "description": "OpenQASM source code"
+          }
+        },
+        "type": "object",
+        "required": ["qasm_source"],
+        "title": "CircuitCreate",
+        "description": "Schema for creating a new circuit."
+      },
+      "CircuitResponse": {
+        "properties": {
+          "id": { "type": "string", "title": "Id" },
+          "qasm_source": { "type": "string", "title": "Qasm Source" },
+          "ast_json": { "type": "string", "title": "Ast Json" },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "qasm_source",
+          "ast_json",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "CircuitResponse",
+        "description": "Schema for circuit response."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": { "$ref": "#/components/schemas/ValidationError" },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": { "anyOf": [{ "type": "string" }, { "type": "integer" }] },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": { "type": "string", "title": "Message" },
+          "type": { "type": "string", "title": "Error Type" }
+        },
+        "type": "object",
+        "required": ["loc", "msg", "type"],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

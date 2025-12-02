@@ -12,7 +12,7 @@
     "lint": "biome lint",
     "lint:fix": "biome lint --write",
     "check:all": "npm run lint:fix && npm run format && npm run check",
-    "generate:api": "openapi-ts --input http://localhost:8000/openapi.json --output ./src/lib/api/generated --plugins @tanstack/svelte-query"
+    "generate:api": "openapi-ts --input openapi.json --output ./src/lib/api/generated --plugins @tanstack/svelte-query"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.3.8",

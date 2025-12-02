@@ -1,5 +1,7 @@
 """End-to-end test for complete circuit flow."""
 
+from datetime import datetime
+
 from fastapi.testclient import TestClient
 
 BELL_STATE = """OPENQASM 2.0;
@@ -74,3 +76,29 @@ def test_pagination(client: TestClient):
     page2 = client.get("/v1/circuits/?skip=2&limit=2")
     assert page2.status_code == 200
     assert len(page2.json()) >= 1
+
+
+def test_circuits_ordered_newest_first(client: TestClient):
+    """Test that circuits are returned in descending order by creation date."""
+
+    circuit_data = []
+    for i in range(3):
+        response = client.post(
+            "/v1/circuits/", json={"qasm_source": f"OPENQASM 2.0;\nqreg q[{i + 1}];"}
+        )
+        assert response.status_code == 201
+        circuit_data.append(response.json())
+
+    list_response = client.get("/v1/circuits/")
+    assert list_response.status_code == 200
+    circuits = list_response.json()
+
+    test_circuit_ids = {c["id"] for c in circuit_data}
+    returned_circuits = [c for c in circuits if c["id"] in test_circuit_ids]
+
+    assert len(returned_circuits) == 3
+
+    for i in range(len(returned_circuits) - 1):
+        current_time = datetime.fromisoformat(returned_circuits[i]["created_at"])
+        next_time = datetime.fromisoformat(returned_circuits[i + 1]["created_at"])
+        assert current_time >= next_time, "Circuits should be ordered newest first"

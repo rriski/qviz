@@ -30,6 +30,9 @@
             commitizen = {
               enable = true;
             };
+            markdownlint = {
+              enable = true;
+            };
           };
         };
       in {
@@ -48,6 +51,7 @@
             ruff
             antlr
             commitizen
+            markdownlint-cli
           ];
         };
       }

@@ -20,8 +20,7 @@ The API will be available at http://localhost:8000
 
 ### API Documentation
 
-- Interactive API docs (Swagger UI): http://localhost:8000/docs
-- Alternative API docs (ReDoc): http://localhost:8000/redoc
+- Interactive API docs (Scalar): http://localhost:8000/docs
 - OpenAPI schema: http://localhost:8000/openapi.json
 
 ### Health Check
